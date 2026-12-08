@@ -16,7 +16,8 @@ const ROOT_DIR = path.resolve(__dirname, "..");
 
 dotenv.config({ path: path.join(ROOT_DIR, ".env") });
 
-const API_HOST = process.env.HOST || "127.0.0.1";
+const RAW_HOST = (process.env.HOST || "127.0.0.1").trim();
+const API_HOST = RAW_HOST === "0.0.0.0" || RAW_HOST === "::" ? "127.0.0.1" : RAW_HOST;
 const API_PORT = process.env.PORT || "8000";
 const API_BASE = `http://${API_HOST}:${API_PORT}`;
 

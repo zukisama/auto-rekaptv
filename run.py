@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import socket
 import sys
 
 import uvicorn
@@ -51,8 +52,22 @@ async def serve() -> None:
     )
     server = uvicorn.Server(uvi_config)
 
+    def _get_lan_ip() -> str | None:
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+                s.connect(("8.8.8.8", 80))
+                return s.getsockname()[0]
+        except Exception:
+            return None
+
     logger.info("====================================================")
-    logger.info("Web Dashboard : http://%s:%s", cfg.host, cfg.port)
+    if cfg.host in ("0.0.0.0", "::"):
+        logger.info("Web Dashboard (Lokal) : http://127.0.0.1:%s", cfg.port)
+        lan_ip = _get_lan_ip()
+        if lan_ip:
+            logger.info("Web Dashboard (LAN)   : http://%s:%s", lan_ip, cfg.port)
+    else:
+        logger.info("Web Dashboard : http://%s:%s", cfg.host, cfg.port)
     logger.info("Telegram Bot  : %s", "AKTIF" if telegram_active else "NONAKTIF (isi TELEGRAM_BOT_TOKEN di .env)")
     logger.info("Google Auth   : %s", "SUDAH LOGIN" if drive.is_authenticated() else "BELUM LOGIN (klik Login Google di dashboard)")
     logger.info("====================================================")
