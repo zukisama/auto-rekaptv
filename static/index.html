@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auto Rekap Scoring TV</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #162033;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 20px 60px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      letter-spacing: -0.02em;
+    }
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot.ok { background: var(--success); }
+    .dot.warn { background: var(--warning); }
+    .dot.err { background: var(--danger); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .card h2 {
+      margin: 0 0 16px;
+      font-size: 1.08rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    label.field-label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 14px 0 6px;
+    }
+    label.field-label:first-of-type { margin-top: 0; }
+    input[type="date"], input[type="text"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--primary); }
+    .row-flex {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .btn-primary { background: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-secondary { background: var(--card-2); border-color: var(--border); }
+    .btn-secondary:hover { border-color: var(--muted); }
+    .btn-success { background: #15803d; }
+    .btn-success:hover { background: #166534; }
+    .btn-danger-ghost { background: transparent; color: var(--muted); padding: 6px 8px; }
+    .btn-danger-ghost:hover { color: var(--danger); }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+    .btn-block { width: 100%; padding: 12px; font-size: 0.96rem; margin-top: 18px; }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #1d4ed8;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .chip button {
+      background: none;
+      border: none;
+      color: #dbeafe;
+      cursor: pointer;
+      padding: 0;
+      font-size: 0.9rem;
+      line-height: 1;
+    }
+
+    .tv-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .tv-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 0.86rem;
+      user-select: none;
+    }
+    .tv-item input { accent-color: var(--primary); width: 16px; height: 16px; }
+    .tv-actions {
+      display: flex;
+      gap: 10px;
+      font-size: 0.78rem;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: #60a5fa;
+      cursor: pointer;
+      padding: 0;
+      font-size: 0.8rem;
+    }
+    .link-btn:hover { text-decoration: underline; }
+
+    .checkbox-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      font-size: 0.86rem;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .checkbox-inline input { accent-color: var(--primary); width: 16px; height: 16px; }
+
+    .job-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .job-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .job-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .job-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+    .job-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .pill.queued { background: #334155; color: #e2e8f0; }
+    .pill.running { background: #1d4ed8; color: #dbeafe; }
+    .pill.completed { background: #166534; color: #dcfce7; }
+    .pill.failed { background: #991b1b; color: #fee2e2; }
+
+    .progress-wrap {
+      margin-top: 10px;
+      background: var(--bg);
+      border-radius: 999px;
+      height: 8px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+    .progress-bar.done { background: var(--success); }
+    .progress-bar.fail { background: var(--danger); }
+
+    .job-msg {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: #cbd5e1;
+    }
+    .tv-counts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .tv-pill {
+      font-size: 0.76rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+    }
+    .job-warnings {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fcd34d;
+      font-size: 0.8rem;
+    }
+    .job-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      align-items: center;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .alert {
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 0.86rem;
+      display: none;
+    }
+    .alert.show { display: block; }
+    .alert.err { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #fecaca; }
+    .alert.info { background: rgba(59, 130, 246, 0.15); border: 1px solid rgba(59, 130, 246, 0.4); color: #bfdbfe; }
+
+    details.settings-box {
+      margin-top: 18px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+    details.settings-box summary {
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .history-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .filter-tab {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .filter-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .page-size-select {
+      width: auto !important;
+      padding: 5px 8px !important;
+      font-size: 0.78rem !important;
+    }
+    .pagination {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .page-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+    .page-btn {
+      min-width: 32px;
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .page-btn:hover:not(:disabled) { border-color: var(--primary); }
+    .page-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .page-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Auto Rekap Scoring TV</h1>
+        <p>Otomatisasi ekspor rekap video Drive + judul Excel ke .xlsx &amp; Google Sheets</p>
+      </div>
+      <div class="status-bar">
+        <span class="badge" id="googleBadge">
+          <span class="dot warn"></span> Memeriksa Google...
+        </span>
+        <span class="badge" id="telegramBadge">
+          <span class="dot warn"></span> Telegram...
+        </span>
+        <span class="badge" id="whatsappBadge">
+          <span class="dot warn"></span> WhatsApp...
+        </span>
+        <button class="btn btn-primary btn-sm" id="loginGoogleBtn" style="display:none" onclick="loginGoogle()">
+          Login Google OAuth
+        </button>
+        <button class="btn btn-secondary btn-sm" id="logoutGoogleBtn" style="display:none" onclick="logoutGoogle()">
+          Ganti Akun / Logout
+        </button>
+      </div>
+    </header>
+
+    <div id="globalAlert" class="alert"></div>
+
+    <div class="grid">
+      <!-- Left panel: form -->
+      <div class="card">
+        <h2>Jalankan Rekap Baru</h2>
+
+        <label class="field-label">Tanggal yang Akan Dieksekusi</label>
+        <div class="row-flex">
+          <input type="date" id="dateInput" />
+          <button class="btn btn-secondary" type="button" onclick="addQueuedDate()" title="Tambah ke daftar antrean tanggal">
+            + Tambah
+          </button>
+        </div>
+        <div id="dateChips" class="chips"></div>
+        <div style="font-size:0.77rem;color:var(--muted);margin-top:4px;">
+          Bisa langsung klik proses untuk 1 tanggal, atau klik "+ Tambah" untuk antre beberapa tanggal sekaligus.
+        </div>
+
+        <label class="field-label">
+          <span>Sheet Bulan Sumber (Excel)</span>
+        </label>
+        <div class="row-flex">
+          <select id="sheetSelect">
+            <option value="AUTO">Auto-detect (Otomatis cari sheet tanggal)</option>
+          </select>
+          <button class="btn btn-secondary btn-sm" type="button" id="refreshSheetsBtn" onclick="loadSheets(true)">
+            Muat Sheet
+          </button>
+        </div>
+
+        <label class="field-label" style="display:flex;justify-content:space-between;align-items:center;">
+          <span>Pilih Stasiun TV</span>
+          <span class="tv-actions">
+            <button type="button" class="link-btn" onclick="toggleAllTV(true)">Pilih semua</button>
+            <button type="button" class="link-btn" onclick="toggleAllTV(false)">Kosongkan</button>
+          </span>
+        </label>
+        <div id="tvGrid" class="tv-grid"></div>
+
+        <label class="checkbox-inline">
+          <input type="checkbox" id="uploadDriveCheck" checked />
+          <span>Otomatis buat Google Sheets baru di folder <b>Zuki</b></span>
+        </label>
+
+        <button class="btn btn-primary btn-block" id="submitBtn" onclick="submitJobs()">
+          Jalankan di Background
+        </button>
+
+        <details class="settings-box">
+          <summary>Pengaturan ID Sumber &amp; Tujuan Drive</summary>
+          <label class="field-label">ID / URL File Excel Sumber</label>
+          <input type="text" id="cfgSourceExcel" />
+          <label class="field-label">ID / URL Folder Induk Video (5 TV)</label>
+          <input type="text" id="cfgVideoRoot" />
+          <label class="field-label">ID / URL Folder Tujuan (Zuki)</label>
+          <input type="text" id="cfgOutputFolder" />
+          <button class="btn btn-secondary btn-sm" style="margin-top:12px" onclick="saveSettings()">
+            Simpan Pengaturan
+          </button>
+        </details>
+      </div>
+
+      <!-- Right panel: queue & history -->
+      <div class="card">
+        <h2>
+          <span>Antrean &amp; Riwayat Proses</span>
+          <span id="statsSummary" style="font-size:0.8rem;color:var(--muted);font-weight:500;"></span>
+        </h2>
+        <div class="history-toolbar">
+          <div class="filter-tabs" id="filterTabs">
+            <button type="button" class="filter-tab active" onclick="setJobFilter('all')">Semua</button>
+            <button type="button" class="filter-tab" onclick="setJobFilter('active')">Aktif</button>
+            <button type="button" class="filter-tab" onclick="setJobFilter('completed')">Selesai</button>
+            <button type="button" class="filter-tab" onclick="setJobFilter('failed')">Gagal</button>
+          </div>
+          <div class="row-flex" style="font-size:0.78rem;color:var(--muted);">
+            <span>Per halaman:</span>
+            <select id="pageSizeSelect" class="page-size-select" onchange="changePageSize(this.value)">
+              <option value="5" selected>5</option>
+              <option value="10">10</option>
+              <option value="20">20</option>
+            </select>
+          </div>
+        </div>
+        <div id="jobList" class="job-list">
+          <div class="empty-state">Belum ada proses yang dijalankan.</div>
+        </div>
+        <div id="paginationBar" class="pagination" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let selectedDates = [];
+    let tvChannels = ["BANTEN TV", "MGS TV", "TV MU", "CAHAYA TV", "JAWAPOS TV"];
+    let googleAuthed = false;
+    let allJobs = [];
+    let currentPage = 1;
+    let pageSize = 5;
+    let currentFilter = "all";
+
+    function showAlert(msg, type = "info") {
+      const el = document.getElementById("globalAlert");
+      el.textContent = msg;
+      el.className = `alert show ${type}`;
+      setTimeout(() => el.classList.remove("show"), 8000);
+    }
+
+    function renderTVGrid() {
+      const grid = document.getElementById("tvGrid");
+      const currentChecked = new Set(
+        Array.from(grid.querySelectorAll("input:checked")).map(i => i.value)
+      );
+      const isInitial = grid.children.length === 0;
+      grid.innerHTML = "";
+      tvChannels.forEach(tv => {
+        const label = document.createElement("label");
+        label.className = "tv-item";
+        const checked = isInitial || currentChecked.has(tv);
+        label.innerHTML = `<input type="checkbox" value="${tv}" ${checked ? "checked" : ""} /> <span>${tv}</span>`;
+        grid.appendChild(label);
+      });
+    }
+
+    function toggleAllTV(state) {
+      document.querySelectorAll("#tvGrid input[type='checkbox']").forEach(cb => cb.checked = state);
+    }
+
+    function renderDateChips() {
+      const wrap = document.getElementById("dateChips");
+      wrap.innerHTML = "";
+      selectedDates.forEach(d => {
+        const chip = document.createElement("span");
+        chip.className = "chip";
+        chip.innerHTML = `${d} <button type="button" onclick="removeDate('${d}')">&times;</button>`;
+        wrap.appendChild(chip);
+      });
+    }
+
+    function addQueuedDate() {
+      const inp = document.getElementById("dateInput");
+      if (!inp.value) return;
+      if (!selectedDates.includes(inp.value)) {
+        selectedDates.push(inp.value);
+        renderDateChips();
+      }
+    }
+
+    function removeDate(d) {
+      selectedDates = selectedDates.filter(x => x !== d);
+      renderDateChips();
+    }
+
+    async function loadStatus() {
+      try {
+        const res = await fetch("/api/status");
+        const data = await res.json();
+        googleAuthed = data.google_authenticated;
+
+        const gBadge = document.getElementById("googleBadge");
+        const loginBtn = document.getElementById("loginGoogleBtn");
+        const logoutBtn = document.getElementById("logoutGoogleBtn");
+        if (data.google_authenticated && data.google_account) {
+          gBadge.innerHTML = `<span class="dot ok"></span> Google: ${data.google_account.emailAddress}`;
+          loginBtn.style.display = "none";
+          logoutBtn.style.display = "inline-flex";
+        } else if (!data.google_credentials_present) {
+          gBadge.innerHTML = `<span class="dot err"></span> credentials.json belum ada`;
+          loginBtn.style.display = "none";
+          logoutBtn.style.display = "none";
+        } else if (data.auth_in_progress) {
+          gBadge.innerHTML = `<span class="dot warn"></span> Menunggu login browser...`;
+          loginBtn.style.display = "none";
+          logoutBtn.style.display = "none";
+        } else {
+          gBadge.innerHTML = `<span class="dot warn"></span> Google belum login`;
+          loginBtn.style.display = "inline-flex";
+          logoutBtn.style.display = "none";
+          if (data.auth_last_error) {
+            showAlert(`Login Google gagal: ${data.auth_last_error}`, "err");
+          }
+        }
+
+        const tBadge = document.getElementById("telegramBadge");
+        if (data.telegram_active) {
+          tBadge.innerHTML = `<span class="dot ok"></span> Telegram Bot Aktif`;
+        } else if (data.config.telegram_configured) {
+          tBadge.innerHTML = `<span class="dot warn"></span> Telegram Terkonfigurasi`;
+        } else {
+          tBadge.innerHTML = `<span class="dot err"></span> Telegram Belum Diisi`;
+        }
+
+        const wBadge = document.getElementById("whatsappBadge");
+        const wa = data.whatsapp || { state: "disconnected" };
+        if (wa.connected) {
+          const numLabel = wa.number ? ` (${wa.number})` : "";
+          wBadge.innerHTML = `<span class="dot ok"></span> WhatsApp Terhubung${numLabel}`;
+        } else if (wa.state === "qr") {
+          wBadge.innerHTML = `<span class="dot warn"></span> WhatsApp: Menunggu Scan QR`;
+        } else if (wa.state === "connecting") {
+          wBadge.innerHTML = `<span class="dot warn"></span> WhatsApp: Menyambungkan...`;
+        } else {
+          wBadge.innerHTML = `<span class="dot err"></span> WhatsApp Tidak Aktif`;
+        }
+
+        if (data.config.default_tv_channels?.length) {
+          tvChannels = data.config.default_tv_channels;
+          if (document.getElementById("tvGrid").children.length === 0) {
+            renderTVGrid();
+          }
+        }
+        if (!document.getElementById("cfgSourceExcel").value) {
+          document.getElementById("cfgSourceExcel").value = data.config.source_excel_file_id;
+          document.getElementById("cfgVideoRoot").value = data.config.video_root_folder_id;
+          document.getElementById("cfgOutputFolder").value = data.config.output_drive_folder_id;
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    async function loginGoogle() {
+      try {
+        const res = await fetch("/api/auth/login", { method: "POST" });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Gagal memulai login");
+        showAlert(data.message, "info");
+        setTimeout(loadStatus, 2000);
+      } catch (e) {
+        showAlert(e.message, "err");
+      }
+    }
+
+    async function logoutGoogle() {
+      if (!confirm("Logout dari akun Google saat ini agar bisa login dengan email lain?")) return;
+      try {
+        const res = await fetch("/api/auth/logout", { method: "POST" });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Gagal logout");
+        showAlert(data.message, "info");
+        await loadStatus();
+      } catch (e) {
+        showAlert(e.message, "err");
+      }
+    }
+
+    async function loadSheets(refresh = false) {
+      const btn = document.getElementById("refreshSheetsBtn");
+      btn.disabled = true;
+      btn.textContent = "Memuat...";
+      try {
+        const res = await fetch(`/api/sheets?refresh=${refresh}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Gagal memuat sheet");
+        const sel = document.getElementById("sheetSelect");
+        const prev = sel.value;
+        sel.innerHTML = `<option value="AUTO">Auto-detect (Otomatis cari sheet tanggal)</option>`;
+        data.sheets.filter(s => !s.is_keyword_sheet).forEach(s => {
+          const opt = document.createElement("option");
+          opt.value = s.name;
+          opt.textContent = s.name;
+          sel.appendChild(opt);
+        });
+        if (prev) sel.value = prev;
+        showAlert(`Berhasil memuat ${data.sheets.length} sheet dari Excel sumber.`, "info");
+      } catch (e) {
+        showAlert(e.message, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Muat Sheet";
+      }
+    }
+
+    async function submitJobs() {
+      const inp = document.getElementById("dateInput");
+      const dates = selectedDates.length > 0 ? [...selectedDates] : (inp.value ? [inp.value] : []);
+      if (dates.length === 0) {
+        showAlert("Silakan pilih minimal 1 tanggal terlebih dahulu.", "err");
+        return;
+      }
+      const checkedTVs = Array.from(
+        document.querySelectorAll("#tvGrid input[type='checkbox']:checked")
+      ).map(i => i.value);
+      if (checkedTVs.length === 0) {
+        showAlert("Silakan centang minimal 1 stasiun TV.", "err");
+        return;
+      }
+
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      try {
+        const res = await fetch("/api/jobs", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            dates,
+            sheet_name: document.getElementById("sheetSelect").value,
+            tv_channels: checkedTVs,
+            upload_to_drive: document.getElementById("uploadDriveCheck").checked,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Gagal menambahkan antrean");
+        selectedDates = [];
+        renderDateChips();
+        currentPage = 1;
+        showAlert(`${data.created.length} proses berhasil masuk antrean background!`, "info");
+        await loadJobs();
+      } catch (e) {
+        showAlert(e.message, "err");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function saveSettings() {
+      try {
+        const res = await fetch("/api/settings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            source_excel_file_id: document.getElementById("cfgSourceExcel").value,
+            video_root_folder_id: document.getElementById("cfgVideoRoot").value,
+            output_drive_folder_id: document.getElementById("cfgOutputFolder").value,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Gagal menyimpan pengaturan");
+        showAlert("Pengaturan berhasil disimpan.", "info");
+      } catch (e) {
+        showAlert(e.message, "err");
+      }
+    }
+
+    async function deleteJob(id) {
+      await fetch(`/api/jobs/${id}`, { method: "DELETE" });
+      await loadJobs();
+    }
+
+    function setJobFilter(filter) {
+      currentFilter = filter;
+      currentPage = 1;
+      document.querySelectorAll("#filterTabs .filter-tab").forEach(btn => {
+        const key = btn.getAttribute("onclick").match(/'([^']+)'/)?.[1];
+        btn.classList.toggle("active", key === filter);
+      });
+      renderJobsPage();
+    }
+
+    function changePageSize(val) {
+      pageSize = parseInt(val, 10) || 5;
+      currentPage = 1;
+      renderJobsPage();
+    }
+
+    function goToPage(page) {
+      currentPage = page;
+      renderJobsPage();
+    }
+
+    function renderJobsPage() {
+      const filtered = allJobs.filter(job => {
+        if (currentFilter === "active") return job.status === "running" || job.status === "queued";
+        if (currentFilter === "completed") return job.status === "completed";
+        if (currentFilter === "failed") return job.status === "failed";
+        return true;
+      });
+
+      const list = document.getElementById("jobList");
+      const pagBar = document.getElementById("paginationBar");
+
+      if (!filtered.length) {
+        const msg = allJobs.length
+          ? "Tidak ada riwayat proses untuk filter ini."
+          : "Belum ada proses yang dijalankan.";
+        list.innerHTML = `<div class="empty-state">${msg}</div>`;
+        pagBar.style.display = "none";
+        return;
+      }
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+      if (currentPage > totalPages) currentPage = totalPages;
+      if (currentPage < 1) currentPage = 1;
+
+      const startIdx = (currentPage - 1) * pageSize;
+      const pageItems = filtered.slice(startIdx, startIdx + pageSize);
+
+      list.innerHTML = pageItems.map(job => {
+        const barClass = job.status === "completed" ? "done" : (job.status === "failed" ? "fail" : "");
+        const tvPills = Object.entries(job.tv_counts || {})
+          .map(([tv, cnt]) => `<span class="tv-pill">${tv}: <b>${cnt.toLocaleString("id-ID")}</b></span>`)
+          .join("");
+        const warningsHtml = (job.warnings && job.warnings.length)
+          ? `<div class="job-warnings">${job.warnings.map(w => `• ${w}`).join("<br/>")}</div>`
+          : "";
+        const actions = [];
+        if (job.google_sheet_url) {
+          actions.push(`<a class="btn btn-success btn-sm" href="${job.google_sheet_url}" target="_blank" rel="noopener">Buka Google Sheets</a>`);
+        }
+        if (job.has_local_file) {
+          actions.push(`<a class="btn btn-secondary btn-sm" href="/api/jobs/${job.id}/download">Download Excel (.xlsx)</a>`);
+        }
+        if (job.status !== "running" && job.status !== "queued") {
+          actions.push(`<button class="btn btn-danger-ghost btn-sm" onclick="deleteJob('${job.id}')">Hapus</button>`);
+        }
+        const sheetInfo = job.matched_sheet ? `Sheet: ${job.matched_sheet}` : `Sheet: ${job.sheet_name}`;
+        return `
+          <div class="job-card">
+            <div class="job-top">
+              <div>
+                <div class="job-title">${job.report_name}</div>
+                <div class="job-meta">
+                  ${sheetInfo} · Sumber: ${job.source.toUpperCase()} · ${job.selected_tvs.length} TV
+                  ${job.total_rows ? ` · Total: <b>${job.total_rows.toLocaleString("id-ID")}</b> baris` : ""}
+                </div>
+              </div>
+              <span class="pill ${job.status}">${job.status}</span>
+            </div>
+            <div class="progress-wrap">
+              <div class="progress-bar ${barClass}" style="width:${job.progress || 0}%"></div>
+            </div>
+            <div class="job-msg">${job.message || ""}</div>
+            ${tvPills ? `<div class="tv-counts">${tvPills}</div>` : ""}
+            ${warningsHtml}
+            ${actions.length ? `<div class="job-actions">${actions.join("")}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+
+      if (totalPages <= 1 && filtered.length <= pageSize) {
+        pagBar.style.display = "flex";
+        pagBar.innerHTML = `<span>Menampilkan ${startIdx + 1}–${startIdx + pageItems.length} dari ${filtered.length} riwayat</span>`;
+        return;
+      }
+
+      const btns = [];
+      btns.push(`<button class="page-btn" ${currentPage <= 1 ? "disabled" : ""} onclick="goToPage(${currentPage - 1})">&laquo; Prev</button>`);
+
+      // Show smart page window around currentPage
+      const windowStart = Math.max(1, currentPage - 2);
+      const windowEnd = Math.min(totalPages, currentPage + 2);
+      if (windowStart > 1) {
+        btns.push(`<button class="page-btn" onclick="goToPage(1)">1</button>`);
+        if (windowStart > 2) btns.push(`<span style="padding:0 4px;">…</span>`);
+      }
+      for (let p = windowStart; p <= windowEnd; p++) {
+        btns.push(`<button class="page-btn ${p === currentPage ? "active" : ""}" onclick="goToPage(${p})">${p}</button>`);
+      }
+      if (windowEnd < totalPages) {
+        if (windowEnd < totalPages - 1) btns.push(`<span style="padding:0 4px;">…</span>`);
+        btns.push(`<button class="page-btn" onclick="goToPage(${totalPages})">${totalPages}</button>`);
+      }
+
+      btns.push(`<button class="page-btn" ${currentPage >= totalPages ? "disabled" : ""} onclick="goToPage(${currentPage + 1})">Next &raquo;</button>`);
+
+      pagBar.style.display = "flex";
+      pagBar.innerHTML = `
+        <span>Menampilkan ${startIdx + 1}–${startIdx + pageItems.length} dari ${filtered.length} riwayat (Hal. ${currentPage}/${totalPages})</span>
+        <div class="page-buttons">${btns.join("")}</div>
+      `;
+    }
+
+    async function loadJobs() {
+      try {
+        const res = await fetch("/api/jobs?limit=100");
+        const data = await res.json();
+        const s = data.stats;
+        document.getElementById("statsSummary").textContent =
+          `Berjalan: ${s.running} · Antre: ${s.queued} · Selesai: ${s.completed}`;
+
+        allJobs = data.jobs || [];
+        renderJobsPage();
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    // Default date input to today
+    const today = new Date();
+    document.getElementById("dateInput").value = today.toISOString().slice(0, 10);
+    renderTVGrid();
+    loadStatus();
+    loadJobs();
+    setInterval(loadJobs, 2500);
+    setInterval(loadStatus, 5000);
+  </script>
+</body>
+</html>

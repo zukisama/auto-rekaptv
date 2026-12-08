@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+credentials.json
+token.json
+outputs/
+data/
+*.xlsx
+wa_bot/node_modules/
+wa_bot/auth_info/
